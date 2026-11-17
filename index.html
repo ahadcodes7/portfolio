@@ -1,45 +1,84 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="emerald">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./src//assets//hero1.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply saved theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem("theme");
+        if (t) document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+
+    <title>Abdul Ahad — Software Engineer</title>
     <meta
       name="description"
-      content="Explore Abdul Ahad's portfolio showcasing expertise in MERN stack, React.js, and full-stack development. Discover projects, skills, and contact information."
-    />
-    <meta
-      name="keywords"
-      content="Abdul Ahad, full stack developer, MERN stack, React.js developer, portfolio, web developer, JavaScript, Node.js, MongoDB, software development"
+      content="Abdul Ahad is a full-stack software engineer in Multan, Pakistan. Primary engineer on Sadahisab, a multi-tenant POS & ERP used by 25 businesses. Node.js, React, PostgreSQL."
     />
     <meta name="author" content="Abdul Ahad" />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://abdulahad.live" />
-    <title>Abdul Ahad - Full Stack Developer | Portfolio</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
-      rel="stylesheet"
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://abdulahad.me/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/A.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://abdulahad.me/" />
+    <meta property="og:title" content="Abdul Ahad — Software Engineer" />
+    <meta
+      property="og:description"
+      content="Full-stack engineer with 1.5 years of production experience. Built a multi-tenant ERP serving real businesses in Pakistan."
     />
+    <meta property="og:image" content="https://abdulahad.me/A.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@d7_fluke" />
+    <meta name="twitter:title" content="Abdul Ahad — Software Engineer" />
+    <meta
+      name="twitter:description"
+      content="Full-stack engineer with 1.5 years of production experience. Built a multi-tenant ERP serving real businesses in Pakistan."
+    />
+    <meta name="twitter:image" content="https://abdulahad.me/A.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
       rel="stylesheet"
     />
-  </head>
-  <body class="">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Abdul Ahad",
-        "jobTitle": "Full Stack Developer",
-        "url": "https://abdulahad.live",
-        "sameAs": ["https://github.com/flukeyzx"],
-        "description": "A passionate full-stack developer specializing in MERN stack, React.js, and modern web technologies."
+        "jobTitle": "Software Engineer",
+        "url": "https://abdulahad.me/",
+        "image": "https://abdulahad.me/A.png",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Multan",
+          "addressCountry": "PK"
+        },
+        "worksFor": { "@type": "Organization", "name": "DevVibe" },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Muhammad Nawaz Sharif University of Agriculture, Multan"
+        },
+        "knowsAbout": ["Node.js", "TypeScript", "Express", "React", "PostgreSQL", "Redis", "Docker"],
+        "sameAs": [
+          "https://github.com/ahadcodes7",
+          "https://www.linkedin.com/in/abdulahad710/",
+          "https://x.com/d7_fluke"
+        ]
       }
     </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

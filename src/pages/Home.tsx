@@ -1,27 +1,30 @@
-import Hero from "../components/Hero";
-import Contact from "../components/Contact";
-import Footer from "../components/Footer";
-import Header from "../components/Header";
-import Projects from "../components/Projects";
-import Skills from "../components/Skills";
-import About from "../components/About";
-import Services from "../components/Services";
+import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import Hero from "../components/sections/Hero";
+import Experience from "../components/sections/Experience";
+import About from "../components/sections/About";
+import Skills from "../components/sections/Skills";
+import Projects from "../components/sections/Projects";
+import Resume from "../components/sections/Resume";
+import Contact from "../components/sections/Contact";
 
-const Home = () => {
-  return (
-    <div className="">
-      <div className="min-h-screen md:px-12">
-        <Header />
-        <Hero />
-      </div>
+const Home = () => (
+  <>
+    <a href="#main" className="btn btn-primary btn-sm absolute left-4 top-2 z-50 -translate-y-20 focus:translate-y-0">
+      Skip to content
+    </a>
+    <Navbar />
+    <main id="main">
+      <Hero />
+      <Experience />
       <About />
       <Skills />
       <Projects />
-      <Services />
+      <Resume />
       <Contact />
-      <Footer />
-    </div>
-  );
-};
+    </main>
+    <Footer />
+  </>
+);
 
 export default Home;

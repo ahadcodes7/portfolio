@@ -1,18 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
-  theme: {},
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+      },
+    },
+  },
   daisyui: {
-    themes: [
-      "forest",
-      "night",
-      "emerald",
-      "halloween",
-      "retro",
-      "cyberpunk",
-      "luxury",
-    ],
+    // First entry is the default. "dim" is the dark pair used by the quick toggle.
+    themes: ["emerald", "dim", "nord", "night", "forest", "luxury"],
   },
   plugins: [require("daisyui")],
 };
