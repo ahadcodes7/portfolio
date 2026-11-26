@@ -1,0 +1,114 @@
+Sadahisab is a POS and ERP system used by many independent businesses at once. Every one of them keeps its sales, stock, ledgers, and tax invoices in the same system, and none of them should ever see a single row that belongs to another. This post is about how I made that work: one shared database, a `tenantId` on every table, isolation enforced in the Prisma layer, and indexes designed around the tenant first.
+
+## Context
+
+Sadahisab serves 25 businesses today. Each business is a **tenant**: its own products, branches, customers, invoices, and accounts. Tenants use the same features, so their data has the same shape. What differs is ownership.
+
+That gives the core requirement. A shopkeeper looking at their sales report must only ever see their own sales. In accounting software a data leak is not a cosmetic bug: it exposes another business's revenue and tax records.
+
+## Constraints
+
+- **One small team runs everything.** Whatever I chose had to be cheap to operate: one codebase, one deployment pipeline, one database to back up and monitor.
+- **Tenants share a schema.** Every business needs the same tables. There was no requirement for per-tenant customisation.
+- **Onboarding should be fast.** Adding a new business should not mean provisioning new infrastructure.
+- **Isolation is non-negotiable.** Performance and convenience can be traded; cross-tenant access cannot.
+
+## Options considered
+
+There are three common ways to build multi-tenancy on PostgreSQL:
+
+| Option | Isolation | Running cost | Migrations | Onboarding a tenant |
+| ------ | --------- | ------------ | ---------- | ------------------- |
+| Database per tenant | Strongest (separate databases) | Highest: one database per tenant to run, back up, and monitor | Run once per database | Provision a new database |
+| Schema per tenant | Strong (separate schemas) | Medium: one database, many schemas | Run once per schema | Create and migrate a new schema |
+| Shared schema with `tenantId` | Enforced by the application | Lowest: one database, one schema | Run once for everyone | Insert a row |
+
+The first two give stronger isolation for free, but the cost grows with every new tenant. With a small team and tenants that all look the same, that overhead buys very little. I chose the third option and made the application responsible for isolation, which meant that responsibility had to live in one place, not in every query.
+
+## Decision
+
+### 1. Every tenant-owned table carries `tenantId`
+
+Each table that holds business data has a `tenantId` column. Uniqueness is also scoped to the tenant, because two businesses can both have an invoice numbered `1001`.
+
+```prisma
+// Simplified sketch, not the production schema.
+model Invoice {
+  id        String   @id @default(cuid())
+  tenantId  String
+  number    String
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, number])   // unique per tenant, not globally
+  @@index([tenantId, createdAt]) // tenant-first lookups
+}
+```
+
+### 2. The tenant comes from the auth token, never from the request
+
+After login, the `tenantId` is part of the verified token. Middleware reads it once per request and builds a tenant-scoped database client. Nothing in the URL, query string, or body can change which tenant a request belongs to, so a user can't simply edit a request to look at someone else's data.
+
+```ts
+// Simplified sketch.
+app.use(requireAuth); // verifies the token and sets req.auth
+app.use((req, _res, next) => {
+  req.db = forTenant(req.auth.tenantId);
+  next();
+});
+```
+
+### 3. Isolation is enforced in the ORM, not in each query
+
+The risky version of this design is one where every developer has to remember to add `where: { tenantId }` to every query. One missed filter is a leak. Instead, the tenant-scoped client is a Prisma client extension that adds the tenant to every operation on tenant-owned models before it reaches the database:
+
+```ts
+// Simplified sketch, not production code.
+export const forTenant = (tenantId: string) =>
+  prisma.$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ model, operation, args, query }) {
+          if (!TENANT_MODELS.has(model)) return query(args);
+
+          if (operation === "create") {
+            args.data = { ...args.data, tenantId };
+          } else if ("where" in args) {
+            args.where = { ...args.where, tenantId };
+          }
+          return query(args);
+        },
+      },
+    },
+  });
+```
+
+Route handlers only ever use `req.db`, so reads, updates, and deletes are filtered by tenant and new rows are stamped with it automatically. Lookups by a unique key go through the compound keys that include `tenantId`, so they are scoped too.
+
+### 4. Indexes lead with the tenant
+
+Almost every query in the app starts with "for this tenant". A report asks for one business's invoices in a date range; a search asks for one business's products. So composite indexes put `tenantId` first, followed by the column the query filters or sorts by, like `(tenantId, createdAt)` for date-ranged reports. PostgreSQL can then jump straight to one tenant's slice of the table instead of scanning rows that belong to everyone else.
+
+## Trade-offs
+
+What this design gives me:
+
+- **One migration, one rollout.** A schema change or new feature ships to every tenant at the same time. There is no fleet of databases to migrate and no tenant left behind on an old version.
+- **Low running cost.** One database to operate, back up, and monitor, no matter how many businesses join.
+- **Fast onboarding.** A new business is a new tenant row and its first users, not new infrastructure.
+- **Simple reporting across the platform** when we need operational numbers, because everything lives in one place.
+
+What it costs, and how I handle it:
+
+- **The guard is a single point of failure.** If the tenant filter had a bug, it would affect everyone. That is exactly why it lives in one central extension instead of being repeated across handlers, so there is one place to review and test.
+- **Raw SQL skips the extension.** Any query that bypasses Prisma's query layer must add the tenant filter by hand, so raw queries need extra care in review.
+- **Shared resources.** All tenants share the same database, so one tenant's heavy reporting can affect others' performance. Tenant-first indexes keep most queries cheap.
+- **Per-tenant export or restore is harder.** With a database per tenant you could restore one business by itself. Here, restoring or exporting a single tenant means working with filtered data rather than a whole database.
+
+## What I'd look at next
+
+The ORM guard is the main line of defence today. As the system grows, two additions are worth considering:
+
+- **PostgreSQL row-level security** as a second layer under the ORM, so the database itself rejects cross-tenant reads even if a query bypasses the extension.
+- **Automated isolation tests** that create data for two tenants and assert that every query made as one tenant returns nothing from the other.
+
+The shared-schema approach kept Sadahisab cheap to run and simple to ship, and the cost of that simplicity is discipline: one well-tested place where isolation is enforced, and no exceptions to it.

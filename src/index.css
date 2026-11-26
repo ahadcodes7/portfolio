@@ -2,76 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --primary-color: theme("colors.primary");
-  --secondary-color: theme("colors.secondary");
-  --primary-content: theme("colors.primary-content");
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep anchored sections clear of the sticky navbar. */
+section[id] {
+  scroll-margin-top: 5rem;
 }
 
 ::selection {
-  background-color: var(--primary-color);
-  color: var(--primary-content);
+  background-color: oklch(var(--p) / 0.8);
+  color: oklch(var(--pc));
 }
 
-:root {
-  font-family: "Poppins", sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+/* Static dot grid behind the hero, no animation. Masked so it fades softly at the edges. */
+.grid-dots {
+  background-image: radial-gradient(circle, oklch(var(--bc) / 0.2) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
 }
 
-* {
-  font-family: "Poppins", sans-serif;
-  scroll-behavior: smooth;
+/* Soft theme-coloured glow that gives the hero's right side some depth. */
+.hero-glow {
+  background: radial-gradient(circle, oklch(var(--p) / 0.14), transparent 70%);
 }
 
-input[type="text"],
-textarea {
-  @apply w-full border my-1 py-2 px-3 rounded-xl dark:text-black;
-}
-
-.gradient-letter {
-  background: linear-gradient(
-    to right,
-    var(--primary-color),
-    var(--secondary-color)
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 
-.animate-fadeIn {
-  animation: fadeIn 0.3s ease-out forwards;
-}
-
-button {
-  position: relative;
-  overflow: hidden;
-}
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.5);
-  border-radius: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* Blog code highlighting (rehype-prism-plus tokens), coloured from DaisyUI theme tokens
+   so code blocks follow whichever theme is active. Blocks sit on bg-neutral. */
+pre .token.comment,
+pre .token.prolog { color: oklch(var(--nc) / 0.55); font-style: italic; }
+pre .token.keyword,
+pre .token.boolean,
+pre .token.important { color: oklch(var(--a)); }
+pre .token.string,
+pre .token.char,
+pre .token.template-string { color: oklch(var(--su)); }
+pre .token.number,
+pre .token.constant { color: oklch(var(--wa)); }
+pre .token.function,
+pre .token.class-name { color: oklch(var(--in)); }
+pre .token.operator,
+pre .token.punctuation { color: oklch(var(--nc) / 0.75); }
+pre .code-line { display: block; }

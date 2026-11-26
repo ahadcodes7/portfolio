@@ -1,26 +1,40 @@
-import Hero from "../components/Hero";
-import Contact from "../components/Contact";
-import Footer from "../components/Footer";
-import Header from "../components/Header";
-import Projects from "../components/Projects";
-import Skills from "../components/Skills";
-import About from "../components/About";
-import Services from "../components/Services";
+import { useEffect } from "react";
+import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+import SkipLink from "../components/layout/SkipLink";
+import Hero from "../components/sections/Hero";
+import Experience from "../components/sections/Experience";
+import About from "../components/sections/About";
+import Skills from "../components/sections/Skills";
+import Projects from "../components/sections/Projects";
+import Resume from "../components/sections/Resume";
+import Contact from "../components/sections/Contact";
+import Writing from "../components/sections/Writing";
+
+const HOME_TITLE = "Abdul Ahad | Software Engineer";
 
 const Home = () => {
+  // Blog pages change the title; restore it when coming back.
+  useEffect(() => {
+    document.title = HOME_TITLE;
+  }, []);
+
   return (
-    <div className="">
-      <div className="min-h-screen md:px-12 2xl:px-20">
-        <Header />
-        <Hero />
-      </div>
+  <>
+    <SkipLink />
+    <Navbar />
+    <main id="main">
+      <Hero />
+      <Experience />
       <About />
       <Skills />
       <Projects />
-      <Services />
+      <Writing />
+      <Resume />
       <Contact />
-      <Footer />
-    </div>
+    </main>
+    <Footer />
+  </>
   );
 };
 
