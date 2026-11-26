@@ -4,7 +4,7 @@ import { FaGithub } from "react-icons/fa6";
 
 const Header = () => {
   return (
-    <nav className="py-6 px-8">
+    <nav className="py-6 px-8 xl:px-28 lg:px-20">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-3">
           <Logo />

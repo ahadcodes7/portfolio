@@ -12,11 +12,11 @@ const Hero = () => {
       initial="hidden"
       animate="show"
       exit="exit"
-      className="flex flex-col lg:flex-row items-center justify-center gap-12 mt-12 px-4 lg:px-16"
+      className="flex flex-col lg:flex-row items-center justify-center gap-12 mt-16 px-4 xl:px-28 lg:px-20"
     >
       <motion.div
         variants={animText}
-        className="flex flex-col gap-6 text-center lg:text-left lg:w-3/5"
+        className="flex flex-col gap-6 text-center lg:text-left"
       >
         <h1 className="text-4xl sm:text-5xl xl:text-5xl 2xl:text-6xl font-bold leading-tight">
           <span className="gradient-letter block">Hi! I'm Abdul Ahad</span>
