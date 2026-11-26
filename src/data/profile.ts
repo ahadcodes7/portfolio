@@ -1,5 +1,5 @@
 // Single source of truth for all site content.
-// Edit this file to update the resume, projects, and links — no JSX changes needed.
+// Edit this file to update the resume, projects, and links. No JSX changes needed.
 
 export interface Link {
   label: string;
@@ -12,6 +12,8 @@ export interface SocialLink extends Link {
 
 export interface ExperienceGroup {
   title: string;
+  /** Links the group to a project (stack, tagline, case-study modal). */
+  projectId?: string;
   bullets: string[];
 }
 
@@ -20,6 +22,10 @@ export interface Experience {
   location: string;
   role: string;
   period: string;
+  /** "YYYY-MM", used to show time in role. */
+  start: string;
+  /** "YYYY-MM"; omit while current. */
+  end?: string;
   groups: ExperienceGroup[];
 }
 
@@ -37,11 +43,18 @@ export interface Project {
   highlights: string[];
   stack: string[];
   featured?: boolean;
-  /** Closed-source client/company work — no public repo or demo. */
+  /** Closed-source client/company work, no public repo or demo. */
   private?: boolean;
   github?: string;
   live?: string;
   images?: string[];
+  /** Blog post slugs (src/content/blog/posts.ts) with the in-depth engineering write-up. */
+  posts?: string[];
+}
+
+export interface Interest {
+  label: string;
+  detail: string;
 }
 
 export interface SkillGroup {
@@ -59,14 +72,14 @@ export interface Education {
 export const person = {
   name: "Abdul Ahad",
   role: "Software Engineer",
-  location: "Multan, Pakistan",
-  availability: "Open to remote and Gulf roles",
+  location: "Pakistan",
+  availability: "Open to projects and connections",
   email: "ahadcodes.dev@gmail.com",
   resumeUrl: "/resume.pdf",
   siteUrl: "https://abdulahad.me",
   headline: "Full-stack engineer with 1.5 years of production experience.",
   subheadline:
-    "I built a multi-tenant ERP serving real businesses in Pakistan — from architecture to deployment.",
+    "I build a multi-tenant ERP serving real businesses, from architecture to deployment.",
 };
 
 export const socials: SocialLink[] = [
@@ -87,9 +100,21 @@ export const nav: Link[] = [
 
 export const about = {
   aboutMe:
-    "I'm a full-stack engineer based in Multan, Pakistan. Over the past year and a half I've been the primary developer on a production ERP system serving retail businesses across Pakistan — building everything from FBR-compliant invoicing to multi-branch inventory and real-time analytics. My stack is PERN: PostgreSQL, Express, React, Node.js. I work heavily with AI-assisted development workflows and write publicly about what that actually looks like in production, not in demos.",
+    "I'm a full-stack software engineer based in Multan, Pakistan. I own features end to end: the PostgreSQL schema, the Node.js and TypeScript APIs, and the React screens on top. I like problems that come with real-world rules attached, such as tax compliance, units of measure, and accounts that have to reconcile. AI tools like Claude Code are part of my daily workflow, and I test what I ship with Vitest. I write about the engineering behind these systems on my blog.",
   journey:
-    "I started with C++ and data structures in university, moved into web development, and graduated with a 3.9 CGPA in Information Technology. My first role put me in the deep end — sole developer on a greenfield ERP product with no senior engineer to fall back on. That year taught me more about building real software than any coursework did. I'm now focused on backend systems, AI-native development workflows, and building in public.",
+    "I started with C++ and data structures at university, moved into web development, and graduated in Information Technology. My first role put me on a greenfield ERP as its primary engineer, so I made architecture decisions early and then supported them in production with real businesses depending on them. Now I'm focused on systems as a whole and on documenting the engineering behind what I build.",
+  /** Shown in the About "At a glance" list. */
+  basedIn: "Multan, Pakistan",
+  focus: "Systems as a whole",
+  interests: [
+    { label: "Football", detail: "Real Madrid supporter, and FC matches with friends." },
+    {
+      label: "Gaming",
+      detail:
+        "Competitive games through my teens (peak Ascendant in Valorant), plus story games like RDR2, The Last of Us, and GTA.",
+    },
+    { label: "Shows", detail: "Breaking Bad, Game of Thrones, Peaky Blinders, MobLand, Vikings, and more." },
+  ] as Interest[],
 };
 
 export const experience: Experience[] = [
@@ -98,9 +123,11 @@ export const experience: Experience[] = [
     location: "Multan, Pakistan",
     role: "Associate Software Engineer",
     period: "July 2025 – Present",
+    start: "2025-07",
     groups: [
       {
-        title: "Sadahisab — POS & ERP",
+        title: "Sadahisab (POS & ERP)",
+        projectId: "sadahisab",
         bullets: [
           "Primary engineer on Sadahisab, a multi-tenant POS and ERP system now serving 25 paying businesses",
           "Integrated Pakistan's FBR and PRA APIs for automated, tax-compliant invoice generation",
@@ -110,15 +137,25 @@ export const experience: Experience[] = [
         ],
       },
       {
-        title: "Held & EMASS Toolkit",
+        title: "Held",
+        projectId: "held",
         bullets: [
-          "Built the backend for Held, a mobile app for people with mental disabilities — library, community feed, posts, reactions, and comments",
-          "Built the EMASS release toolkit for IDE items and their versions, with installers and documentation kept in secured OCI storage per version",
+          "Built the library module with an admin dashboard, letting users and admins publish HTML-powered content libraries",
+          "Built the community module: users join and leave communities, admins manage members, and members post, react, and comment",
+          "Implemented cursor-based pagination across feeds and listings",
+          "Used PostgreSQL full-text search to find the right library posts and sections",
         ],
       },
       {
-        title: "Team",
-        bullets: ["Onboarded and mentored one intern as team grew"],
+        title: "EMASS Toolkit",
+        projectId: "emass",
+        bullets: [
+          "Built the end-to-end release portal where the client publishes releases for its hardware, organised by product and IDE",
+          "Built version-grouped uploads for installers and documentation, with releases stored and managed in OCI Object Storage",
+          "Integrated an email service and built a worker that sends bulk emails to users for new releases and rollbacks",
+          "Integrated HubSpot into the portal",
+          "Added infinite scroll backed by cursor-based pagination",
+        ],
       },
     ],
   },
@@ -131,9 +168,9 @@ export const projects: Project[] = [
     tagline: "Multi-tenant POS & ERP for Pakistani retail",
     status: "Production",
     context: "DevVibe",
-    role: "Primary engineer — architecture to deployment",
+    role: "Primary engineer, from architecture to deployment",
     problem:
-      "Retail businesses in Pakistan need tax-compliant invoicing (FBR/PRA), stock control, and bookkeeping across branches — usually spread over separate tools.",
+      "Retail businesses in Pakistan need tax-compliant invoicing (FBR/PRA), stock control, and bookkeeping across branches, usually spread over separate tools.",
     outcome: "In production with 25 businesses running daily sales, inventory, and accounts on it.",
     highlights: [
       "FBR and PRA API integration for automated, compliant invoices",
@@ -141,9 +178,10 @@ export const projects: Project[] = [
       "Accounting core: ledgers, vouchers, credit/cash reconciliation",
       "Multi-branch analytics dashboard with real-time sales insights",
     ],
-    stack: ["Node.js", "Express", "React", "PostgreSQL"],
+    stack: ["Node.js", "Express", "React", "PostgreSQL", "Prisma", "OCI"],
     featured: true,
     private: true,
+    posts: ["multi-tenancy-sadahisab"],
   },
   {
     id: "held",
@@ -153,11 +191,12 @@ export const projects: Project[] = [
     role: "Backend engineer",
     problem:
       "A safe, simple space where users can find resources and connect with a supportive community.",
-    outcome: "Backend powering the library, community feed, and engagement features of the mobile app.",
+    outcome: "Backend for the app's content library and communities, from admin publishing to posts, reactions, and comments.",
     highlights: [
-      "Resource library",
-      "Community feed with posting",
-      "Reactions and comments",
+      "Library module with an admin dashboard for HTML-powered content",
+      "Communities: join, leave, and admin member management",
+      "Posts, reactions, and comments",
+      "Cursor-based pagination and PostgreSQL full-text search",
     ],
     stack: ["TypeScript", "Node.js", "PostgreSQL", "Vitest", "OCI"],
     private: true,
@@ -172,11 +211,12 @@ export const projects: Project[] = [
       "IDE items ship many releases, each with installers and documentation that must be versioned and distributed securely.",
     outcome: "Every release has its installers and docs stored per version in secured OCI storage.",
     highlights: [
-      "Items with versioned releases",
-      "Installers and documentation attached per version",
-      "Secured OCI object storage",
+      "Releases organised by product and IDE",
+      "Installers and documentation grouped by version in OCI Object Storage",
+      "Email worker for bulk release and rollback announcements",
+      "HubSpot integration, infinite scroll with cursor-based pagination",
     ],
-    stack: ["React", "TypeScript", "Node.js", "PostgreSQL", "Vitest", "OCI"],
+    stack: ["React", "TypeScript", "Node.js", "PostgreSQL", "Vitest", "OCI", "HubSpot"],
     private: true,
   },
   {
@@ -210,9 +250,9 @@ export const projects: Project[] = [
 export const skills: SkillGroup[] = [
   { category: "Backend", items: ["Node.js", "Express", "TypeScript", "REST APIs", "Vitest"] },
   { category: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "React Query"] },
-  { category: "Database", items: ["PostgreSQL", "Prisma ORM", "Redis"] },
-  { category: "Cloud / DevOps", items: ["Docker", "OCI Object Storage", "Linux", "Git"] },
-  { category: "AI & Tools", items: ["OpenCode", "Agentic AI workflows", "Gemini API"] },
+  { category: "Database", items: ["PostgreSQL", "Prisma ORM"] },
+  { category: "Cloud / DevOps", items: ["Oracle Cloud (OCI)", "OCI Object Storage", "Linux", "Git"] },
+  { category: "AI & Tools", items: ["Claude Code", "OpenCode", "Agentic AI workflows"] },
 ];
 
 export const education: Education[] = [

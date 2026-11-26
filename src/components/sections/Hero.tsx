@@ -1,10 +1,9 @@
-import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
+import { ArrowRight, Download, Mail } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { person, projects } from "../../data/profile";
 
 const stats = [
   { value: "1.5 yrs", label: "Production experience" },
-  { value: "25", label: "Businesses on Sadahisab" },
   { value: `${projects.filter((p) => p.context === "DevVibe").length}`, label: "Products built at DevVibe" },
 ];
 
@@ -23,7 +22,7 @@ const Hero = () => {
     <section id="home" aria-label="Introduction" className="relative -mt-16 overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="grid-dots absolute inset-0" />
-        <div className="bg-radial-fade absolute inset-0" />
+        <div className="hero-glow absolute -right-40 -top-24 size-[44rem] blur-2xl" />
       </div>
 
       <div className="mx-auto flex min-h-[min(92vh,52rem)] max-w-6xl flex-col justify-center px-4 pt-28 pb-16 sm:px-6">
@@ -32,14 +31,10 @@ const Hero = () => {
             <span className="size-2 rounded-full bg-success" aria-hidden="true" />
             {person.availability}
           </span>
-          <span className="badge badge-ghost gap-1 py-3">
-            <MapPin className="size-3" aria-hidden="true" />
-            {person.location}
-          </span>
         </motion.div>
 
         <motion.p {...item(1)} className="mb-4 font-mono text-sm text-base-content/70">
-          {person.name} — {person.role}
+          {person.name} · {person.role}
         </motion.p>
 
         <motion.h1
@@ -58,7 +53,14 @@ const Hero = () => {
             View projects
             <ArrowRight className="size-4" aria-hidden="true" />
           </a>
-          <a href={person.resumeUrl} download className="btn btn-outline">
+          <a
+            href={person.resumeUrl}
+            download
+            className="btn btn-outline"
+            data-umami-event="cv-download"
+            data-umami-event-from="hero"
+            data-umami-event-action="download"
+          >
             <Download className="size-4" aria-hidden="true" />
             Download CV
           </a>
@@ -70,7 +72,7 @@ const Hero = () => {
 
         <motion.dl
           {...item(5)}
-          className="mt-16 grid max-w-2xl grid-cols-3 gap-4 border-t border-base-content/10 pt-8"
+          className="mt-16 grid max-w-md grid-cols-2 gap-4 border-t border-base-content/10 pt-8"
         >
           {stats.map((s) => (
             <div key={s.label} className="flex flex-col-reverse">

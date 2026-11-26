@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import SkipLink from "../components/layout/SkipLink";
 import Hero from "../components/sections/Hero";
 import Experience from "../components/sections/Experience";
 import About from "../components/sections/About";
@@ -7,12 +9,19 @@ import Skills from "../components/sections/Skills";
 import Projects from "../components/sections/Projects";
 import Resume from "../components/sections/Resume";
 import Contact from "../components/sections/Contact";
+import Writing from "../components/sections/Writing";
 
-const Home = () => (
+const HOME_TITLE = "Abdul Ahad | Software Engineer";
+
+const Home = () => {
+  // Blog pages change the title; restore it when coming back.
+  useEffect(() => {
+    document.title = HOME_TITLE;
+  }, []);
+
+  return (
   <>
-    <a href="#main" className="btn btn-primary btn-sm absolute left-4 top-2 z-50 -translate-y-20 focus:translate-y-0">
-      Skip to content
-    </a>
+    <SkipLink />
     <Navbar />
     <main id="main">
       <Hero />
@@ -20,11 +29,13 @@ const Home = () => (
       <About />
       <Skills />
       <Projects />
+      <Writing />
       <Resume />
       <Contact />
     </main>
     <Footer />
   </>
-);
+  );
+};
 
 export default Home;

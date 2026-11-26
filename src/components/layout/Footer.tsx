@@ -1,5 +1,16 @@
 import { nav, person, socials } from "../../data/profile";
+import { posts } from "../../content/blog/posts";
 import SocialIcon from "../ui/SocialIcon";
+import SiteLink from "./SiteLink";
+
+// Same rule as the navbar: "Writing" appears only once a post is published.
+const links = posts.length > 0 ? [...nav.slice(0, -1), { label: "Writing", href: "/blog" }, nav[nav.length - 1]] : nav;
+
+// Name only the analytics tools that are actually configured (see src/lib/analytics.ts); no note when none are.
+const analyticsTools = [
+  import.meta.env.VITE_UMAMI_WEBSITE_ID && "Umami",
+  import.meta.env.VITE_CLARITY_PROJECT_ID && "Microsoft Clarity",
+].filter(Boolean);
 
 const Footer = () => (
   <footer className="border-t border-base-content/10">
@@ -16,11 +27,11 @@ const Footer = () => (
 
       <nav aria-label="Footer">
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-base-content/70">
-          {nav.map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="link link-hover">
+              <SiteLink href={l.href} className="link link-hover">
                 {l.label}
-              </a>
+              </SiteLink>
             </li>
           ))}
         </ul>
@@ -35,6 +46,9 @@ const Footer = () => (
               rel={s.icon === "email" ? undefined : "noopener noreferrer"}
               className="btn btn-ghost btn-circle btn-sm"
               aria-label={s.label}
+              data-umami-event="social-click"
+              data-umami-event-network={s.icon}
+              data-umami-event-from="footer"
             >
               <SocialIcon icon={s.icon} className="size-4" />
             </a>
@@ -42,7 +56,11 @@ const Footer = () => (
         ))}
       </ul>
     </div>
-    <p className="pb-8 text-center text-xs text-base-content/50">© 2026 {person.name}. All rights reserved.</p>
+    <p className="pb-8 text-center text-xs text-base-content/50">
+      © 2026 {person.name}. All rights reserved.
+      {analyticsTools.length > 0 &&
+        ` · Anonymous analytics (${analyticsTools.join(", ")}). Form contents are never recorded.`}
+    </p>
   </footer>
 );
 

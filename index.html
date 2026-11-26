@@ -7,14 +7,15 @@
       // Apply saved theme before first paint to avoid a flash.
       try {
         var t = localStorage.getItem("theme");
-        if (t) document.documentElement.setAttribute("data-theme", t);
+        if (["emerald", "dim", "nord", "lofi", "forest", "business"].indexOf(t) !== -1)
+          document.documentElement.setAttribute("data-theme", t);
       } catch (e) {}
     </script>
 
-    <title>Abdul Ahad — Software Engineer</title>
+    <title>Abdul Ahad | Software Engineer</title>
     <meta
       name="description"
-      content="Abdul Ahad is a full-stack software engineer in Multan, Pakistan. Primary engineer on Sadahisab, a multi-tenant POS & ERP used by 25 businesses. Node.js, React, PostgreSQL."
+      content="Abdul Ahad is a full-stack software engineer in Pakistan. Primary engineer on Sadahisab, a multi-tenant POS & ERP used by 25 businesses. Node.js, React, PostgreSQL."
     />
     <meta name="author" content="Abdul Ahad" />
     <meta name="robots" content="index, follow" />
@@ -22,11 +23,12 @@
     <link rel="canonical" href="https://abdulahad.me/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/A.png" />
+    <link rel="alternate" type="application/rss+xml" title="Abdul Ahad: Engineering notes" href="/rss.xml" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://abdulahad.me/" />
-    <meta property="og:title" content="Abdul Ahad — Software Engineer" />
+    <meta property="og:title" content="Abdul Ahad | Software Engineer" />
     <meta
       property="og:description"
       content="Full-stack engineer with 1.5 years of production experience. Built a multi-tenant ERP serving real businesses in Pakistan."
@@ -36,7 +38,7 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@d7_fluke" />
-    <meta name="twitter:title" content="Abdul Ahad — Software Engineer" />
+    <meta name="twitter:title" content="Abdul Ahad | Software Engineer" />
     <meta
       name="twitter:description"
       content="Full-stack engineer with 1.5 years of production experience. Built a multi-tenant ERP serving real businesses in Pakistan."
@@ -68,7 +70,7 @@
           "@type": "CollegeOrUniversity",
           "name": "Muhammad Nawaz Sharif University of Agriculture, Multan"
         },
-        "knowsAbout": ["Node.js", "TypeScript", "Express", "React", "PostgreSQL", "Redis", "Docker"],
+        "knowsAbout": ["Node.js", "TypeScript", "Express", "React", "PostgreSQL"],
         "sameAs": [
           "https://github.com/ahadcodes7",
           "https://www.linkedin.com/in/abdulahad710/",

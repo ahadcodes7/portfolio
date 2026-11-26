@@ -1,22 +1,26 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Moon, Sun, Palette, Check } from "lucide-react";
+import { track } from "../../lib/analytics";
 
 const LIGHT = "emerald";
 const DARK = "dim";
-const DARK_THEMES = new Set(["dim", "night", "forest", "luxury"]);
+const DARK_THEMES = new Set(["dim", "forest", "business"]);
+// Light themes first, then dark. Keep in sync with tailwind.config.js and index.html.
 const THEMES = [
   { id: "emerald", label: "Emerald" },
   { id: "nord", label: "Nord" },
+  { id: "lofi", label: "Lofi" },
   { id: "dim", label: "Dim" },
-  { id: "night", label: "Night" },
   { id: "forest", label: "Forest" },
-  { id: "luxury", label: "Luxury" },
+  { id: "business", label: "Business" },
 ];
 
+// Unknown or removed themes (e.g. an old "luxury" in storage) fall back to the default.
 const readTheme = () => {
   try {
-    return localStorage.getItem("theme") || LIGHT;
+    const saved = localStorage.getItem("theme");
+    return THEMES.some((t) => t.id === saved) ? (saved as string) : LIGHT;
   } catch {
     return LIGHT;
   }
@@ -32,7 +36,7 @@ const ThemeToggle = () => {
     try {
       localStorage.setItem("theme", theme);
     } catch {
-      /* storage unavailable — theme still applies for this visit */
+      /* storage unavailable; theme still applies for this visit */
     }
   }, [theme]);
 
@@ -40,7 +44,11 @@ const ThemeToggle = () => {
     <div className="flex items-center gap-1">
       <button
         type="button"
-        onClick={() => setTheme(isDark ? LIGHT : DARK)}
+        onClick={() => {
+          const next = isDark ? LIGHT : DARK;
+          setTheme(next);
+          track("theme-change", { theme: next, via: "toggle" });
+        }}
         className="btn btn-ghost btn-circle btn-sm overflow-hidden"
         aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
         title={isDark ? "Light mode" : "Dark mode"}
@@ -69,7 +77,10 @@ const ThemeToggle = () => {
               <button
                 type="button"
                 data-theme={t.id}
-                onClick={() => setTheme(t.id)}
+                onClick={() => {
+                  setTheme(t.id);
+                  track("theme-change", { theme: t.id, via: "palette" });
+                }}
                 className="flex items-center justify-between bg-base-100 text-base-content my-0.5"
                 aria-pressed={theme === t.id}
               >

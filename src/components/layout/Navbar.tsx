@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { nav, person } from "../../data/profile";
+import { useLocation } from "react-router-dom";
+import { nav, person, type Link as NavItem } from "../../data/profile";
+import { posts } from "../../content/blog/posts";
 import ThemeToggle from "./ThemeToggle";
+import SiteLink from "./SiteLink";
 
 const useScrollSpy = (ids: string[]) => {
   const [active, setActive] = useState<string | null>(null);
@@ -27,9 +30,17 @@ const useScrollSpy = (ids: string[]) => {
 };
 
 const sectionIds = nav.map((n) => n.href.slice(1));
+const noSections: string[] = [];
+
+// "Writing" appears only once a post is published.
+const links: NavItem[] = posts.length > 0 ? [...nav.slice(0, -1), { label: "Writing", href: "/blog" }, nav[nav.length - 1]] : nav;
 
 const Navbar = () => {
-  const active = useScrollSpy(sectionIds);
+  const { pathname } = useLocation();
+  const onHome = pathname === "/";
+  const spied = useScrollSpy(onHome ? sectionIds : noSections);
+  const isActive = (href: string) =>
+    href.startsWith("#") ? onHome && spied === href.slice(1) : pathname.startsWith(href);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -48,25 +59,25 @@ const Navbar = () => {
     >
       <nav aria-label="Primary" className="navbar mx-auto max-w-6xl px-4 sm:px-6 min-h-16">
         <div className="flex-1">
-          <a href="#home" className="text-lg font-bold tracking-tight" aria-label={`${person.name} — home`}>
+          <SiteLink href="#home" className="text-lg font-bold tracking-tight" aria-label={`${person.name}, home`}>
             Ahad<span className="text-primary">.</span>
-          </a>
+          </SiteLink>
         </div>
 
         <ul className="hidden md:flex items-center gap-1 text-sm">
-          {nav.map((link) => {
-            const isActive = active === link.href.slice(1);
+          {links.map((link) => {
+            const current = isActive(link.href);
             return (
               <li key={link.href}>
-                <a
+                <SiteLink
                   href={link.href}
-                  aria-current={isActive ? "location" : undefined}
+                  aria-current={current ? "location" : undefined}
                   className={`btn btn-ghost btn-sm font-medium ${
-                    isActive ? "text-base-content bg-base-content/10" : "text-base-content/70"
+                    current ? "text-base-content bg-base-content/10" : "text-base-content/70"
                   }`}
                 >
                   {link.label}
-                </a>
+                </SiteLink>
               </li>
             );
           })}
@@ -89,15 +100,15 @@ const Navbar = () => {
 
       {open && (
         <ul id="mobile-nav" className="menu md:hidden px-4 pb-4 gap-1">
-          {nav.map((link) => (
+          {links.map((link) => (
             <li key={link.href}>
-              <a
+              <SiteLink
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className={active === link.href.slice(1) ? "active" : undefined}
+                className={isActive(link.href) ? "active" : undefined}
               >
                 {link.label}
-              </a>
+              </SiteLink>
             </li>
           ))}
         </ul>

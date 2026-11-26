@@ -11,7 +11,8 @@ export default {
   },
   daisyui: {
     // First entry is the default. "dim" is the dark pair used by the quick toggle.
-    themes: ["emerald", "dim", "nord", "night", "forest", "luxury"],
+    // Keep in sync with THEMES in ThemeToggle.tsx and the no-flash script in index.html.
+    themes: ["emerald", "dim", "nord", "lofi", "forest", "business"],
   },
   plugins: [require("daisyui")],
 };

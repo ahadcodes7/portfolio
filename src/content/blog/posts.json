@@ -1,0 +1,16 @@
+[
+  {
+    "slug": "multi-tenancy-sadahisab",
+    "title": "One database, many businesses: multi-tenancy in Sadahisab",
+    "date": "2026-11-19",
+    "summary": "Why I gave every table a tenantId, enforced isolation in the Prisma layer, and indexed for tenant-first lookups, plus the trade-offs I accepted.",
+    "project": "sadahisab",
+    "tags": [
+      "Multi-tenancy",
+      "PostgreSQL",
+      "Prisma",
+      "Architecture"
+    ],
+    "readingMinutes": 6
+  }
+]
